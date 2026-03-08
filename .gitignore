@@ -1,0 +1,23 @@
+# Build outputs
+bin/
+obj/
+dist/
+
+# Local SDK caches
+.dotnet/
+.vs/
+
+# Runtime user data
+audio/
+snapshots/
+FastNote/bin/
+FastNote/obj/
+FastNote/dist/
+FastNote/.vs/
+
+# IDE
+*.user
+*.suo
+
+# Local dotnet first-run home
+.dotnet-cli/
