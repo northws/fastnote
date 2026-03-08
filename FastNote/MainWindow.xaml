@@ -1,0 +1,508 @@
+<Window x:Class="FastNote.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="FastNote - Windows High Performance Notes"
+        Width="1680"
+        Height="1020"
+        WindowStartupLocation="CenterScreen"
+        Background="#EAF0F9">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SidebarColumn" Width="320" MinWidth="84" />
+            <ColumnDefinition x:Name="SidebarSplitterColumn" Width="5" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0" Margin="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    CornerRadius="18"
+                    Padding="16,12"
+                    BorderBrush="#D4DFF0"
+                    BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FFFFFF" Offset="0" />
+                        <GradientStop Color="#F6F9FF" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <DockPanel>
+                    <StackPanel>
+                        <TextBlock Text="FastNote"
+                                   FontSize="24"
+                                   FontWeight="SemiBold"
+                                   Foreground="#1B2A42" />
+                        <TextBlock x:Name="SidebarSubtitleTextBlock"
+                                   Text="Divider / Subject / Note 层级整理"
+                                   Margin="0,4,0,0"
+                                   Foreground="#70819B" />
+                    </StackPanel>
+                    <Button x:Name="ToggleSidebarButton"
+                            DockPanel.Dock="Right"
+                            Width="34"
+                            Height="34"
+                            Margin="12,0,0,0"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Tag="&#xE76B;"
+                            Content=""
+                            Click="ToggleSidebarButton_Click" />
+                </DockPanel>
+            </Border>
+
+            <Border x:Name="SidebarContentBorder"
+                    Grid.Row="1"
+                    Margin="0,10,0,0"
+                    CornerRadius="18"
+                    Padding="16"
+                    BorderBrush="#D4DFF0"
+                    BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FFFFFF" Offset="0" />
+                        <GradientStop Color="#F6F9FF" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                        <Border Margin="0,0,0,10"
+                                CornerRadius="14"
+                                Padding="12"
+                                Background="#F1F6FF"
+                                BorderBrush="#D8E5F8"
+                                BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="工作区"
+                                           FontWeight="SemiBold"
+                                           Foreground="#274160" />
+                                <TextBlock x:Name="WorkspaceSummaryTextBlock"
+                                           Margin="0,6,0,0"
+                                           Text="1 note · 1 page"
+                                           Foreground="#5E7594" />
+                            </StackPanel>
+                        </Border>
+
+                        <WrapPanel Margin="0,0,0,8">
+                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE710;" Content="新增笔记" Width="92" Click="AddNoteButton_Click" />
+                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE8B7;" Content="导入.fnb" Width="94" Margin="8,0,0,0" Click="ImportFnbButton_Click" />
+                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE74E;" Content="保存.fnb" Width="94" Margin="8,0,0,0" Click="SaveFnbButton_Click" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,0,0,12">
+                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE8A5;" Content="导出 PDF" Width="102" Click="ExportPdfButton_Click" />
+                        </WrapPanel>
+
+                        <TextBox x:Name="SearchTextBox"
+                                 Margin="0,4,0,6"
+                                 Height="36"
+                                 FontSize="14"
+                                 VerticalContentAlignment="Center"
+                                 Padding="12,0"
+                                 ToolTip="全局搜索（文本/OCR/PDF）" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE721;" Content="搜索" Width="86" Click="SearchButton_Click" />
+                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE894;" Content="清空" Width="86" Margin="8,0,0,0" Click="ClearSearchButton_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TabControl x:Name="SidebarTabControl">
+                        <TabItem x:Name="NotesTabItem" Header="笔记">
+                            <Grid Margin="0,6,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0"
+                                        Margin="0,0,0,10"
+                                        Padding="12"
+                                        CornerRadius="14"
+                                        Background="#F4F8FF"
+                                        BorderBrush="#D9E4F5"
+                                        BorderThickness="1">
+                                    <StackPanel>
+                                        <TextBlock Text="目录管理"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#284261" />
+                                        <WrapPanel Margin="0,10,0,0">
+                                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE710;" Content="新建分组" Width="92" Click="AddDividerButton_Click" />
+                                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE8D5;" Content="新建主题" Width="92" Margin="8,0,0,0" Click="AddSubjectButton_Click" />
+                                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE70F;" Content="重命名" Width="86" Margin="8,0,0,0" Click="RenameNodeButton_Click" />
+                                        </WrapPanel>
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE74D;" Content="删除" Width="74" Click="DeleteNodeButton_Click" />
+                                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE74A;" Content="上移" Width="74" Margin="8,0,0,0" Click="MoveUpButton_Click" />
+                                            <Button Style="{StaticResource SidebarActionButtonStyle}" Tag="&#xE74B;" Content="下移" Width="74" Margin="8,0,0,0" Click="MoveDownButton_Click" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Row="1"
+                                        Margin="0,0,0,10"
+                                        Padding="12"
+                                        CornerRadius="14"
+                                        Background="#FBFCFF"
+                                        BorderBrush="#DDE6F3"
+                                        BorderThickness="1">
+                                    <StackPanel>
+                                        <TextBlock Text="当前选择"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#284261" />
+                                        <TextBlock x:Name="SelectionHintTextBlock"
+                                                   Margin="0,6,0,0"
+                                                   Text="选择一个分组、主题或笔记后可操作"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="#6B819E" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Row="2"
+                                        CornerRadius="14"
+                                        Padding="8"
+                                        Background="#FCFDFF"
+                                        BorderBrush="#DDE6F3"
+                                        BorderThickness="1">
+                                    <TreeView x:Name="NotebookTreeView"
+                                              SelectedItemChanged="NotebookTreeView_SelectedItemChanged" />
+                                </Border>
+                            </Grid>
+                        </TabItem>
+                        <TabItem x:Name="ResultsTabItem" Header="结果">
+                            <Border Margin="0,6,0,0"
+                                    CornerRadius="14"
+                                    Padding="8"
+                                    Background="#FCFDFF"
+                                    BorderBrush="#DDE6F3"
+                                    BorderThickness="1">
+                                <ListBox x:Name="SearchResultsListBox" DisplayMemberPath="Snippet" />
+                            </Border>
+                        </TabItem>
+                    </TabControl>
+                </DockPanel>
+            </Border>
+
+            <Border x:Name="CollapsedSidebarRail"
+                    Grid.Row="1"
+                    Margin="0,10,0,0"
+                    Visibility="Collapsed"
+                    CornerRadius="18"
+                    Padding="8"
+                    BorderBrush="#D4DFF0"
+                    BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#FFFFFF" Offset="0" />
+                        <GradientStop Color="#F6F9FF" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <DockPanel LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Top"
+                                HorizontalAlignment="Center">
+                        <Button Style="{StaticResource CompactSidebarIconButtonStyle}"
+                                Tag="&#xE710;"
+                                ToolTip="新增笔记"
+                                Click="AddNoteButton_Click" />
+                        <Button Style="{StaticResource CompactSidebarIconButtonStyle}"
+                                Tag="&#xE8A5;"
+                                Margin="0,8,0,0"
+                                ToolTip="打开笔记"
+                                Click="CollapsedNotesButton_Click" />
+                        <Button Style="{StaticResource CompactSidebarIconButtonStyle}"
+                                Tag="&#xE721;"
+                                Margin="0,8,0,0"
+                                ToolTip="搜索结果"
+                                Click="CollapsedResultsButton_Click" />
+                    </StackPanel>
+                    <Button DockPanel.Dock="Bottom"
+                            Style="{StaticResource CompactSidebarIconButtonStyle}"
+                            Tag="&#xE76C;"
+                            ToolTip="展开侧栏"
+                            Click="ToggleSidebarButton_Click" />
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <GridSplitter x:Name="SidebarGridSplitter" Grid.Column="1"
+                      Width="5"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      Background="#C8D5EA" />
+
+        <Grid Grid.Column="2" Margin="6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Margin="0,0,0,10"
+                    CornerRadius="18"
+                    Padding="18,14"
+                    BorderBrush="#D6E0F0"
+                    BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1C4678" Offset="0" />
+                        <GradientStop Color="#2F6EAA" Offset="0.55" />
+                        <GradientStop Color="#7CA6D2" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0">
+                        <TextBlock x:Name="CurrentNoteTitleTextBlock"
+                                   Text="Welcome Note"
+                                   FontSize="26"
+                                   FontWeight="SemiBold"
+                                   Foreground="White"
+                                   VerticalAlignment="Center" />
+                        <Button x:Name="ToggleWelcomeButton"
+                                DockPanel.Dock="Right"
+                                Width="34"
+                                Height="34"
+                                Style="{StaticResource ToolbarButtonStyle}"
+                                Tag="&#xE70D;"
+                                Content=""
+                                Click="ToggleWelcomeButton_Click" />
+                    </DockPanel>
+
+                    <DockPanel x:Name="WelcomeContentPanel"
+                               Grid.Row="1"
+                               Margin="0,12,0,0">
+                        <TextBlock x:Name="CurrentNoteMetaTextBlock"
+                                   Text="1 page · Grid · Last updated now"
+                                   Foreground="#E3EEF9"
+                                   VerticalAlignment="Center" />
+                        <Border DockPanel.Dock="Right"
+                                Background="#1FFFFFFF"
+                                CornerRadius="12"
+                                Padding="12,10"
+                                Margin="16,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="缩放"
+                                           FontWeight="SemiBold"
+                                           Foreground="White" />
+                                <TextBlock x:Name="HeaderZoomTextBlock"
+                                           Margin="0,4,0,0"
+                                           Text="100%"
+                                           FontSize="17"
+                                           FontWeight="SemiBold"
+                                           Foreground="#F9FCFF" />
+                            </StackPanel>
+                        </Border>
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1"
+                    CornerRadius="16"
+                    BorderBrush="#D6E0F0"
+                    BorderThickness="1"
+                    Padding="8,8,8,6">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#FFFFFF" Offset="0" />
+                        <GradientStop Color="#F6FAFF" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+
+                <WrapPanel Margin="0,0,0,2">
+                    <Expander x:Name="WritingToolsExpander" Style="{StaticResource ToolbarGroupExpanderStyle}" Expanded="ToolbarGroup_Expanded" IsExpanded="True">
+                        <Expander.Header>
+                            <DockPanel>
+                                <TextBlock Text="&#xE70F;" FontFamily="Segoe Fluent Icons" FontSize="17" Foreground="#1E568F" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <StackPanel>
+                                    <TextBlock Text="书写工具" Foreground="#1F3553" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="WritingToolsSummaryTextBlock" Text="钢笔 · 黑色 · 2.2px" Foreground="#7085A1" FontSize="12" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Expander.Header>
+                        <StackPanel>
+                            <WrapPanel Margin="0,0,0,8">
+                                <ToggleButton x:Name="PenToggle" Style="{StaticResource ToolbarToggleStyle}" Tag="&#xE70F;" Content="钢笔" Width="74" Height="32" Margin="0,0,6,6" Checked="ToolToggle_Checked" IsChecked="True" />
+                                <ToggleButton x:Name="HighlighterToggle" Style="{StaticResource ToolbarToggleStyle}" Tag="&#xE7A8;" Content="荧光" Width="74" Height="32" Margin="0,0,6,6" Checked="ToolToggle_Checked" />
+                                <ToggleButton x:Name="StrokeEraserToggle" Style="{StaticResource ToolbarToggleStyle}" Tag="&#xE75C;" Content="整擦" Width="74" Height="32" Margin="0,0,6,6" Checked="ToolToggle_Checked" />
+                                <ToggleButton x:Name="PixelEraserToggle" Style="{StaticResource ToolbarToggleStyle}" Tag="&#xE894;" Content="像擦" Width="74" Height="32" Margin="0,0,6,6" Checked="ToolToggle_Checked" />
+                                <ToggleButton x:Name="LassoToggle" Style="{StaticResource ToolbarToggleStyle}" Tag="&#xE16A;" Content="套索" Width="74" Height="32" Margin="0,0,6,6" Checked="ToolToggle_Checked" />
+                                <ToggleButton x:Name="PanToggle" Style="{StaticResource ToolbarToggleStyle}" Tag="&#xE8B4;" Content="平移" Width="74" Height="32" Margin="0,0,6,6" Checked="ToolToggle_Checked" />
+                            </WrapPanel>
+                            <Grid Margin="0,2,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="颜色" VerticalAlignment="Center" Margin="0,0,10,8" />
+                                <ComboBox Grid.Column="1" x:Name="ColorComboBox" Height="32" Margin="0,0,0,8" SelectionChanged="ColorComboBox_SelectionChanged">
+                                    <ComboBoxItem Content="黑色" Tag="#121212" IsSelected="True" />
+                                    <ComboBoxItem Content="蓝色" Tag="#1B4FD1" />
+                                    <ComboBoxItem Content="红色" Tag="#D53131" />
+                                    <ComboBoxItem Content="绿色" Tag="#1E9E5A" />
+                                    <ComboBoxItem Content="橙色" Tag="#E28321" />
+                                </ComboBox>
+                                <TextBlock Grid.Row="1" Text="粗细" VerticalAlignment="Center" Margin="0,0,10,8" />
+                                <Slider Grid.Row="1" Grid.Column="1" x:Name="ThicknessSlider" Minimum="1" Maximum="24" Value="2.2" Margin="0,0,0,8" ValueChanged="ThicknessSlider_ValueChanged" />
+                                <TextBlock Grid.Row="2" Text="纸张" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <ComboBox Grid.Row="2" Grid.Column="1" x:Name="TemplateComboBox" Height="32" SelectionChanged="TemplateComboBox_SelectionChanged">
+                                    <ComboBoxItem Content="网格" Tag="Grid" IsSelected="True" />
+                                    <ComboBoxItem Content="横线" Tag="Ruled" />
+                                    <ComboBoxItem Content="纯色" Tag="Plain" />
+                                    <ComboBoxItem Content="Cornell" Tag="Cornell" />
+                                </ComboBox>
+                            </Grid>
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander x:Name="ContentToolsExpander" Style="{StaticResource ToolbarGroupExpanderStyle}" Expanded="ToolbarGroup_Expanded">
+                        <Expander.Header>
+                            <DockPanel>
+                                <TextBlock Text="&#xE8A5;" FontFamily="Segoe Fluent Icons" FontSize="17" Foreground="#1E568F" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <StackPanel>
+                                    <TextBlock Text="页面与内容" Foreground="#1F3553" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="ContentToolsSummaryTextBlock" Text="1 页 · Grid" Foreground="#7085A1" FontSize="12" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Expander.Header>
+                        <WrapPanel Margin="0,0,0,2">
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE710;" Content="新增页" Width="84" Height="32" Margin="0,0,6,6" Click="AddPageButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE8D2;" Content="文本框" Width="84" Height="32" Margin="0,0,6,6" Click="AddTextButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE8A5;" Content="便签" Width="74" Height="32" Margin="0,0,6,6" Click="AddStickyButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE91B;" Content="插图" Width="74" Height="32" Margin="0,0,6,6" Click="InsertImageButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE774;" Content="剪报" Width="74" Height="32" Margin="0,0,6,6" Click="InsertWebClipButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE8B7;" Content="导入PDF" Width="94" Height="32" Margin="0,0,6,6" Click="ImportPdfButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE710;" Content="空白页" Width="84" Height="32" Margin="0,0,6,6" Click="InsertBlankAfterPdfButton_Click" />
+                        </WrapPanel>
+                    </Expander>
+
+                    <Expander x:Name="SelectionToolsExpander" Style="{StaticResource ToolbarGroupExpanderStyle}" Expanded="ToolbarGroup_Expanded">
+                        <Expander.Header>
+                            <DockPanel>
+                                <TextBlock Text="&#xE16A;" FontFamily="Segoe Fluent Icons" FontSize="17" Foreground="#1E568F" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <StackPanel>
+                                    <TextBlock Text="选择与编辑" Foreground="#1F3553" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="SelectionToolsSummaryTextBlock" Text="等待选择" Foreground="#7085A1" FontSize="12" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Expander.Header>
+                        <WrapPanel Margin="0,0,0,2">
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE790;" Content="改色" Width="74" Height="32" Margin="0,0,6,6" Click="RecolorSelectionButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE8C8;" Content="转文本" Width="84" Height="32" Margin="0,0,6,6" Click="ConvertSelectionButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE74A;" Content="置顶" Width="74" Height="32" Margin="0,0,6,6" Click="BringFrontButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE74B;" Content="置底" Width="74" Height="32" Margin="0,0,6,6" Click="SendBackButton_Click" />
+                        </WrapPanel>
+                    </Expander>
+
+                    <Expander x:Name="AudioToolsExpander" Style="{StaticResource ToolbarGroupExpanderStyle}" Expanded="ToolbarGroup_Expanded">
+                        <Expander.Header>
+                            <DockPanel>
+                                <TextBlock Text="&#xE720;" FontFamily="Segoe Fluent Icons" FontSize="17" Foreground="#1E568F" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <StackPanel>
+                                    <TextBlock Text="音频同步" Foreground="#1F3553" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="AudioToolsSummaryTextBlock" Text="空闲 · 1.0x" Foreground="#7085A1" FontSize="12" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Expander.Header>
+                        <WrapPanel Margin="0,0,0,2">
+                            <ToggleButton x:Name="RecordToggle" Style="{StaticResource ToolbarToggleStyle}" Tag="&#xE720;" Content="录音" Width="74" Height="32" Margin="0,0,6,6" Checked="RecordToggle_Checked" Unchecked="RecordToggle_Unchecked" />
+                            <ToggleButton x:Name="PlayToggle" Style="{StaticResource ToolbarToggleStyle}" Tag="&#xE768;" Content="播放" Width="74" Height="32" Margin="0,0,6,6" Checked="PlayToggle_Checked" Unchecked="PlayToggle_Unchecked" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE892;" Content="-10s" Width="72" Height="32" Margin="0,0,6,6" Click="BackAudioButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE893;" Content="+10s" Width="72" Height="32" Margin="0,0,6,6" Click="ForwardAudioButton_Click" />
+                            <ComboBox x:Name="SpeedComboBox" Width="96" Height="32" Margin="0,0,6,6" SelectionChanged="SpeedComboBox_SelectionChanged">
+                                <ComboBoxItem Content="0.5x" Tag="0.5" />
+                                <ComboBoxItem Content="1.0x" Tag="1.0" IsSelected="True" />
+                                <ComboBoxItem Content="1.5x" Tag="1.5" />
+                                <ComboBoxItem Content="2.0x" Tag="2.0" />
+                            </ComboBox>
+                        </WrapPanel>
+                    </Expander>
+
+                    <Expander x:Name="ViewToolsExpander" Style="{StaticResource ToolbarGroupExpanderStyle}" Expanded="ToolbarGroup_Expanded">
+                        <Expander.Header>
+                            <DockPanel>
+                                <TextBlock Text="&#xE8A7;" FontFamily="Segoe Fluent Icons" FontSize="17" Foreground="#1E568F" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <StackPanel>
+                                    <TextBlock Text="视图与缩放" Foreground="#1F3553" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="ViewToolsSummaryTextBlock" Text="100% · 自由缩放" Foreground="#7085A1" FontSize="12" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Expander.Header>
+                        <WrapPanel Margin="0,0,0,2">
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE74B;" Content="缩小" Width="74" Height="32" Margin="0,0,6,6" Click="ZoomOutButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE9A8;" Content="100%" Width="78" Height="32" Margin="0,0,6,6" Click="ZoomResetButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE74A;" Content="放大" Width="74" Height="32" Margin="0,0,6,6" Click="ZoomInButton_Click" />
+                            <Button Style="{StaticResource ToolbarButtonStyle}" Tag="&#xE8A7;" Content="适宽" Width="74" Height="32" Margin="0,0,6,6" Click="FitWidthButton_Click" />
+                            <Border Background="#EEF5FF" BorderBrush="#C8D8EE" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,6,6">
+                                <TextBlock x:Name="ZoomToolbarTextBlock" Text="100%" FontWeight="SemiBold" Foreground="#2A4667" />
+                            </Border>
+                        </WrapPanel>
+                    </Expander>
+                </WrapPanel>
+            </Border>
+
+            <ScrollViewer x:Name="PageScrollViewer"
+                          Grid.Row="2"
+                          Margin="0,10,0,10"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Auto"
+                          CanContentScroll="False"
+                          PreviewMouseWheel="PageScrollViewer_PreviewMouseWheel"
+                          PanningMode="Both">
+                <StackPanel x:Name="PagesHost" Orientation="Vertical" RenderTransformOrigin="0,0">
+                    <StackPanel.RenderTransform>
+                        <ScaleTransform x:Name="PagesZoomTransform" ScaleX="1" ScaleY="1" />
+                    </StackPanel.RenderTransform>
+                </StackPanel>
+            </ScrollViewer>
+
+            <StatusBar Grid.Row="3">
+                <StatusBarItem>
+                    <TextBlock x:Name="StatusTextBlock" Text="Ready" />
+                </StatusBarItem>
+                <Separator />
+                <StatusBarItem>
+                    <TextBlock x:Name="AudioStatusTextBlock" Text="Audio: idle" />
+                </StatusBarItem>
+                <Separator />
+                <StatusBarItem>
+                    <TextBlock x:Name="PositionTextBlock" Text="00:00 / 00:00" />
+                </StatusBarItem>
+                <Separator />
+                <StatusBarItem>
+                    <TextBlock x:Name="ZoomStatusTextBlock" Text="Zoom: 100%" />
+                </StatusBarItem>
+            </StatusBar>
+        </Grid>
+    </Grid>
+</Window>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
